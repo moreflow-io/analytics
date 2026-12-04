@@ -6,9 +6,11 @@ import {
   consent,
   consentStatus,
   getAssignments,
+  getFeatureFlagPayload,
   getVariant,
   identify,
   init,
+  isFeatureEnabled,
   parseVariants,
   register,
   reset as resetAnalytics,
@@ -27,6 +29,38 @@ function reset() {
   document.head.innerHTML = '';
   document.body.innerHTML = '';
 }
+
+describe('feature flag helpers', () => {
+  beforeEach(reset);
+  afterEach(reset);
+
+  it('forwards the rule properties to the tracker for isFeatureEnabled and getFeatureFlagPayload', () => {
+    const isOn = vi.fn(() => true);
+    const payload = vi.fn(() => ({ headline: 'Hallo' }));
+    window.moreflowAnalytics = { isFeatureEnabled: isOn, getFeatureFlagPayload: payload };
+
+    expect(isFeatureEnabled('promo', null, { country: 'NL' })).toBe(true);
+    expect(isOn).toHaveBeenCalledWith('promo', { country: 'NL' });
+    expect(getFeatureFlagPayload('promo', { country: 'NL' })).toEqual({ headline: 'Hallo' });
+    expect(payload).toHaveBeenCalledWith('promo', { country: 'NL' });
+  });
+
+  it('keeps calling the tracker without properties when none are passed', () => {
+    const isOn = vi.fn(() => false);
+    window.moreflowAnalytics = { isFeatureEnabled: isOn };
+
+    expect(isFeatureEnabled('promo')).toBe(false);
+    expect(isOn).toHaveBeenCalledWith('promo', undefined);
+  });
+
+  it('lets the platform decision win over the properties for a listed key', () => {
+    const isOn = vi.fn(() => false);
+    window.moreflowAnalytics = { isFeatureEnabled: isOn };
+
+    expect(isFeatureEnabled('promo', { promo: true }, { country: 'NL' })).toBe(true);
+    expect(isOn).not.toHaveBeenCalled();
+  });
+});
 
 describe('queue', () => {
   beforeEach(reset);

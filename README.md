@@ -303,7 +303,9 @@ TanStack module. `variantsFromHeaders(headers)`, `contentFromHeaders(headers)` a
 `slotExperimentsFromHeaders(headers)` take any `Headers`-like object (the last one
 reads `x-mf-slot-experiments`, the owner of each content slot, and goes to the
 provider's `slotExperiments` prop, so a rendered slot records its experiment's exposure); `variantsMeta(variants)` renders the
-`mf-variants` meta entry for a route `head()`.
+`mf-variants` meta entry for a route `head()`. `flagsFromHeaders(headers)` reads the platform's feature flag decisions
+(`x-mf-flags`, `null` off the platform; pass them to the provider's `flags` prop) and `flagsMeta(flags)` renders the
+`mf-flags` meta entry for a route `head()`, as `variantsMeta` does for variants.
 
 `useAnalyticsRoute()` reports the matched route template to the tracker (see
 [`setRoute`](#setroute-route)) on the first render and on every client
@@ -771,10 +773,12 @@ const variant = getVariant('hero-offer');
 - **Without consent:** the browser-side assignment uses a random key per page view that is never stored, so the next page view may show another variant.
 - **Without the tracker:** the platform's variant or `'control'`, with an exposure only when the platform assigned the key.
 
-#### `isFeatureEnabled(key, flags?)`
+#### `isFeatureEnabled(key, flags?, properties?)`
 
 Whether a site feature flag is on for this visitor. The platform's decision wins
 for the keys it lists; the tracker decides the others. Flags record no exposure.
+`properties` give the rule values the tracker evaluates the flag with (see
+`FeatureFlagProperties`); the platform's decision ignores them.
 
 ```ts
 import { isFeatureEnabled } from '@moreflow/analytics';
@@ -810,6 +814,21 @@ const payload: FeatureFlagPayload | null = getFeatureFlagPayload('new_hero');
 ```
 
 - **Without consent / without the tracker:** a type only.
+
+#### `FeatureFlagProperties`
+
+The rule values a flag is evaluated with beyond the tracker's own (`path`, `utm_source`, `device_class`, and so on),
+for example the visitor's country when the site knows it. A value passed here wins over the one the tracker derives.
+
+```ts
+import { type FeatureFlagProperties, isFeatureEnabled } from '@moreflow/analytics';
+
+const rules: FeatureFlagProperties = { country: 'NL' };
+console.log(isFeatureEnabled('new_hero', null, rules) ? 'new hero' : 'old hero');
+```
+
+- **Without consent:** the tracker evaluates the flag with these values; memory only.
+- **Without the tracker:** `false`, as for `isFeatureEnabled` without properties.
 
 #### `MoreflowAnalyticsGlobal`
 

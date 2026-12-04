@@ -7,6 +7,7 @@
 import { rootRouteId, useRouter } from '@tanstack/react-router';
 import { createElement, useEffect } from 'react';
 import { type ContentAssignments, contentHeaderName, parseContent } from './content';
+import { type FeatureFlagAssignments, flagsHeaderName, flagsMetaName, parseFlags, serializeFlags } from './flags';
 import { routeMetaName, setRoute } from './index';
 import { ProviderSourceContext } from './provider-source';
 import { type AnalyticsProviderProps, AnalyticsProvider as ReactAnalyticsProvider } from './react';
@@ -21,6 +22,15 @@ import { parseVariants, serializeVariants, type VariantAssignments, variantsHead
 export function variantsFromHeaders(headers: Headers | { get(name: string): string | null } | null | undefined): VariantAssignments | null {
   const value = headers?.get(variantsHeaderName);
   return value == null ? null : parseVariants(value);
+}
+
+/**
+ * The site platform's feature flag decisions (`x-mf-flags`), or null without the header (not on the platform). Pass them
+ * to `AnalyticsProvider` as `flags`, so the decisions the platform made apply during server rendering too.
+ */
+export function flagsFromHeaders(headers: Headers | { get(name: string): string | null } | null | undefined): FeatureFlagAssignments | null {
+  const value = headers?.get(flagsHeaderName);
+  return value == null ? null : parseFlags(value);
 }
 
 /**
@@ -53,6 +63,14 @@ export function slotExperimentsFromHeaders(headers: Headers | { get(name: string
  */
 export function variantsMeta(variants: VariantAssignments | null | undefined): { name: string; content: string }[] {
   return variants ? [{ name: variantsMetaName, content: serializeVariants(variants) }] : [];
+}
+
+/**
+ * The `<meta name="mf-flags">` entry for a route `head()`, so the tracker and the browser see the flag decisions the server
+ * rendered. Empty without platform decisions (see {@link flagsFromHeaders}).
+ */
+export function flagsMeta(flags: FeatureFlagAssignments | null | undefined): { name: string; content: string }[] {
+  return flags ? [{ name: flagsMetaName, content: serializeFlags(flags) }] : [];
 }
 
 const routeParamName = /^[A-Za-z][A-Za-z0-9_]{0,39}$/u;

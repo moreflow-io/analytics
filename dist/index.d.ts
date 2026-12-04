@@ -21,8 +21,8 @@ export interface MoreflowAnalyticsGlobal {
     getVariant?: (key: string) => string | null;
     getAssignments?: () => AnalyticsAssignment[];
     setRoute?: (route: string, path?: string) => void;
-    isFeatureEnabled?: (key: string) => boolean;
-    getFeatureFlagPayload?: (key: string) => Record<string, unknown> | null;
+    isFeatureEnabled?: (key: string, properties?: FeatureFlagProperties) => boolean;
+    getFeatureFlagPayload?: (key: string, properties?: FeatureFlagProperties) => Record<string, unknown> | null;
 }
 /**
  * The tracker's stored consent decision: `'unset'` before any decision, `'denied'` after
@@ -31,6 +31,11 @@ export interface MoreflowAnalyticsGlobal {
 export type ConsentStatus = 'granted' | 'denied' | 'unset';
 /** The JSON object a feature flag carries while it is on (docs/website-analytics.md §7.5). */
 export type FeatureFlagPayload = Record<string, unknown>;
+/**
+ * Values for the rule properties a flag evaluates beyond the tracker's own (`path`, `utm_source`, `device_class`, …),
+ * for example `{ country: 'NL' }`. A value passed here wins over the one the tracker derives for the visitor.
+ */
+export type FeatureFlagProperties = Readonly<Record<string, string | readonly string[] | undefined>>;
 /** The event a {@link BeforeSendHook} receives: a copy of the event the tracker is about to send. */
 export interface BeforeSendEvent {
     /** The event name, for example `pageview`. A changed name is ignored. */
@@ -169,11 +174,13 @@ export declare function getVariant(key: string, variants?: VariantAssignments | 
  * Whether a feature flag of the site is on for this visitor (docs/website-analytics.md §7.5). The platform's
  * decision (`x-mf-flags` through `flags`, or `<meta name="mf-flags">`) wins for the keys it lists; any other key
  * is decided by the tracker, which knows the visitor's contact after consent. False until the decision is known,
- * on the server, and for unknown keys. Flags never write to storage and are not exposure events.
+ * on the server, and for unknown keys. Flags never write to storage and are not exposure events. `properties` set the
+ * values the tracker evaluates the rules with (see {@link FeatureFlagProperties}); the platform's decisions ignore them.
  */
-export declare function isFeatureEnabled(key: string, flags?: FeatureFlagAssignments | null): boolean;
+export declare function isFeatureEnabled(key: string, flags?: FeatureFlagAssignments | null, properties?: FeatureFlagProperties): boolean;
 /**
  * The JSON payload of a feature flag while it is on, else null. Payloads come from the tracker's config
  * (`GET /_mf/c`), so they are available once the tracker has loaded and do not depend on the platform decision.
+ * `properties` are the rule values the tracker evaluates the flag with (see {@link FeatureFlagProperties}).
  */
-export declare function getFeatureFlagPayload(key: string): FeatureFlagPayload | null;
+export declare function getFeatureFlagPayload(key: string, properties?: FeatureFlagProperties): FeatureFlagPayload | null;

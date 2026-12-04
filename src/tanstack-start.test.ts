@@ -12,6 +12,8 @@ import { routeMetaName } from './index';
 import { AnalyticsProvider, ContentSlot, useVariant } from './react';
 import {
   contentFromHeaders,
+  flagsFromHeaders,
+  flagsMeta,
   routeMeta,
   routeTemplateOf,
   AnalyticsProvider as TanStackStartAnalyticsProvider,
@@ -25,6 +27,19 @@ const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 function HeroTitle() {
   return createElement('p', null, useVariant('hero'));
 }
+
+describe('platform flags', () => {
+  it('reads the x-mf-flags decisions, null without the header', () => {
+    expect(flagsFromHeaders(new Headers({ 'x-mf-flags': 'promo=1;beta=0' }))).toEqual({ promo: true, beta: false });
+    expect(flagsFromHeaders(new Headers())).toBeNull();
+    expect(flagsFromHeaders(null)).toBeNull();
+  });
+
+  it('renders the decisions as the mf-flags meta entry, none without decisions', () => {
+    expect(flagsMeta({ promo: true, beta: false })).toEqual([{ name: 'mf-flags', content: 'promo=1;beta=0' }]);
+    expect(flagsMeta(null)).toEqual([]);
+  });
+});
 
 describe('platform variants', () => {
   it('reads x-mf-variants and is null off the platform', () => {

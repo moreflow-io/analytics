@@ -17,6 +17,7 @@ import {
   controlVariant,
   type FeatureFlagAssignments,
   type FeatureFlagPayload,
+  type FeatureFlagProperties,
   getContent,
   getContentImage,
   getContentLink,
@@ -240,23 +241,24 @@ export function useAnalytics() {
 /**
  * Whether a feature flag is on for this visitor (docs/website-analytics.md §7.5). `flags` or the provider's
  * platform decisions win for the keys they list; other keys come from the tracker once its config arrived.
- * `false` on the server and until the decision is known. Re-renders when the tracker's config arrives.
+ * `false` on the server and until the decision is known. Re-renders when the tracker's config arrives. `properties` are the
+ * rule values the tracker evaluates the flag with (see {@link FeatureFlagProperties}).
  */
-export function useFeatureFlag(key: string, flags?: FeatureFlagAssignments): boolean {
+export function useFeatureFlag(key: string, flags?: FeatureFlagAssignments, properties?: FeatureFlagProperties): boolean {
   const provided = useContext(FlagsContext);
   const explicit = flags ?? provided;
   return useSyncExternalStore(
     subscribeToTracker,
-    () => isFeatureEnabled(key, explicit),
+    () => isFeatureEnabled(key, explicit, properties),
     () => explicit?.[key] === true
   );
 }
 
 /** The payload of a feature flag while it is on, else null (see {@link getFeatureFlagPayload}). */
-export function useFeatureFlagPayload(key: string): FeatureFlagPayload | null {
+export function useFeatureFlagPayload(key: string, properties?: FeatureFlagProperties): FeatureFlagPayload | null {
   return useSyncExternalStore(
     subscribeToTracker,
-    () => getFeatureFlagPayload(key),
+    () => getFeatureFlagPayload(key, properties),
     () => null
   );
 }

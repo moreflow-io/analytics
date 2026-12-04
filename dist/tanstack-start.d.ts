@@ -1,4 +1,5 @@
 import { type ContentAssignments } from './content';
+import { type FeatureFlagAssignments } from './flags';
 import { type AnalyticsProviderProps } from './react';
 import { type SlotExperiments } from './slot-experiments';
 import { type VariantAssignments } from './variants';
@@ -10,6 +11,13 @@ import { type VariantAssignments } from './variants';
 export declare function variantsFromHeaders(headers: Headers | {
     get(name: string): string | null;
 } | null | undefined): VariantAssignments | null;
+/**
+ * The site platform's feature flag decisions (`x-mf-flags`), or null without the header (not on the platform). Pass them
+ * to `AnalyticsProvider` as `flags`, so the decisions the platform made apply during server rendering too.
+ */
+export declare function flagsFromHeaders(headers: Headers | {
+    get(name: string): string | null;
+} | null | undefined): FeatureFlagAssignments | null;
 /**
  * The provider of a TanStack Start site: the React `AnalyticsProvider` with the same props, loading the tracker as
  * `npm/tanstack-start` (`data-src`), so the install counts as a TanStack Start install. Use it in the root component.
@@ -34,6 +42,14 @@ export declare function slotExperimentsFromHeaders(headers: Headers | {
  * see the same assignments the server rendered. Empty without platform assignments.
  */
 export declare function variantsMeta(variants: VariantAssignments | null | undefined): {
+    name: string;
+    content: string;
+}[];
+/**
+ * The `<meta name="mf-flags">` entry for a route `head()`, so the tracker and the browser see the flag decisions the server
+ * rendered. Empty without platform decisions (see {@link flagsFromHeaders}).
+ */
+export declare function flagsMeta(flags: FeatureFlagAssignments | null | undefined): {
     name: string;
     content: string;
 }[];

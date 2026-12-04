@@ -1,5 +1,5 @@
 import { type AnchorHTMLAttributes, type ImgHTMLAttributes, type ReactNode } from 'react';
-import { type AnalyticsInitOptions, type ContentAssignments, consent, type FeatureFlagAssignments, type FeatureFlagPayload, identify, register, reset, track, unregister, type VariantAssignments } from './index';
+import { type AnalyticsInitOptions, type ContentAssignments, consent, type FeatureFlagAssignments, type FeatureFlagPayload, type FeatureFlagProperties, identify, register, reset, track, unregister, type VariantAssignments } from './index';
 import type { SlotExperiments } from './slot-experiments';
 export type AnalyticsProviderProps = AnalyticsInitOptions & {
     /**
@@ -680,8 +680,9 @@ export declare function useAnalytics(): {
 /**
  * Whether a feature flag is on for this visitor (docs/website-analytics.md §7.5). `flags` or the provider's
  * platform decisions win for the keys they list; other keys come from the tracker once its config arrived.
- * `false` on the server and until the decision is known. Re-renders when the tracker's config arrives.
+ * `false` on the server and until the decision is known. Re-renders when the tracker's config arrives. `properties` are the
+ * rule values the tracker evaluates the flag with (see {@link FeatureFlagProperties}).
  */
-export declare function useFeatureFlag(key: string, flags?: FeatureFlagAssignments): boolean;
+export declare function useFeatureFlag(key: string, flags?: FeatureFlagAssignments, properties?: FeatureFlagProperties): boolean;
 /** The payload of a feature flag while it is on, else null (see {@link getFeatureFlagPayload}). */
-export declare function useFeatureFlagPayload(key: string): FeatureFlagPayload | null;
+export declare function useFeatureFlagPayload(key: string, properties?: FeatureFlagProperties): FeatureFlagPayload | null;

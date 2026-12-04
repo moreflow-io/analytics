@@ -4,6 +4,11 @@ All notable changes to `@moreflow/analytics` are documented in this file.
 
 ## Unreleased
 
+## 0.1.3
+
+- `isFeatureEnabled(key, flags?, properties?)`, `getFeatureFlagPayload(key, properties?)`, `useFeatureFlag(key, flags?, properties?)` and `useFeatureFlagPayload(key, properties?)` forward `properties` (for example `{ country: 'NL' }`) to the tracker, which evaluates the flag's rules with them; before, the helpers dropped them. The tracker also fills `country` itself from `GET /_mf/c`, so country rules now work off the platform.
+- `flagsFromHeaders(headers)` and `flagsMeta(flags)` in `@moreflow/analytics/tanstack-start` read the platform's `x-mf-flags` header and write the matching `<meta name="mf-flags">`, like `variantsFromHeaders` and `variantsMeta` do for variants.
+
 ## 0.1.2
 
 - Content-slot and product-binding experiments record exposure: the platform's `x-mf-slot-experiments` header names the experiment that owns each content slot. `requestSlotExperiments()` in `@moreflow/analytics/tanstack-start/server` and `slotExperimentsFromHeaders(headers)` in `@moreflow/analytics/tanstack-start` read it; pass the result to `AnalyticsProvider` as `slotExperiments`, and a rendered slot records its experiment's `exposure` without a `useVariant` call. `slotExperimentsHeaderName` and `serializeSlotExperiments` (with the `SlotExperiments` type) handle the format.

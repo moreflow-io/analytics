@@ -33,6 +33,7 @@ import {
   exposureEventName,
   type FeatureFlagAssignments,
   type FeatureFlagPayload,
+  type FeatureFlagProperties,
   flagsHeaderName,
   flagsMetaName,
   getAssignments,
@@ -228,6 +229,11 @@ const copy = getFeatureFlagPayload('new_hero'); // e.g. { headline: 'Free first 
 
 function featureFlagPayloadExample() {
 const payload: FeatureFlagPayload | null = getFeatureFlagPayload('new_hero');
+}
+
+function featureFlagPropertiesExample() {
+const rules: FeatureFlagProperties = { country: 'NL' };
+console.log(isFeatureEnabled('new_hero', null, rules) ? 'new hero' : 'old hero');
 }
 
 function moreflowAnalyticsGlobalExample() {
