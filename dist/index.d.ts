@@ -1,10 +1,11 @@
 import { type FeatureFlagAssignments } from './flags';
 import { type VariantAssignments } from './variants';
-export { type ContentAssignments, contentHeaderName, getContent, getContentImage, getContentLink, isSafeContentHref, isSafeContentImageSrc, MAX_CONTENT_HEADER_BYTES, MAX_CONTENT_SLOTS, MAX_CONTENT_TEXT_LENGTH, parseContent, serializeContent } from './content';
-export { type FeatureFlagAssignments, flagsHeaderName, flagsMetaName, parseFlags, readPlatformFlags, serializeFlags } from './flags';
+export { ATTRIBUTION_AD_COOKIE_PLATFORMS, ATTRIBUTION_AD_PLATFORMS, ATTRIBUTION_ANALYTICS_TRACKER_KEYS, ATTRIBUTION_CAMPAIGN_ID_KEY, ATTRIBUTION_CAMPAIGN_TOKEN_KEYS, ATTRIBUTION_CLICK_ID_KEYS, ATTRIBUTION_CLICK_ID_PLATFORMS, ATTRIBUTION_CLIENT_FIELDS, ATTRIBUTION_CONVERSION_PLATFORMS, ATTRIBUTION_EMAIL_CAMPAIGN_KEY, ATTRIBUTION_GOOGLE_AD_PARAM_KEYS, ATTRIBUTION_GOOGLE_SOURCE_KEY, ATTRIBUTION_MARKETING_LINK_KEY, ATTRIBUTION_PAGE_URL_PLATFORMS, ATTRIBUTION_PAGE_URL_QUERY_ALLOWLIST, ATTRIBUTION_SDK_URL_KEYS, ATTRIBUTION_UTM_KEYS, ATTRIBUTION_VOCABULARY, type AttributionAdCookieKey, type AttributionAdPlatform, type AttributionChannel, type AttributionClickIdKey, type AttributionClientField, type AttributionSnapshot, type AttributionTouchpoint, type AttributionUtmKey, attributionClickIdKeys, attributionPlatformKeys, sanitizeAttributionPageUrl, } from './_internal/attribution.js';
+export { type ContentAssignments, contentHeaderName, getContent, getContentImage, getContentLink, isSafeContentHref, isSafeContentImageSrc, MAX_CONTENT_HEADER_BYTES, MAX_CONTENT_SLOTS, MAX_CONTENT_TEXT_LENGTH, parseContent, serializeContent, } from './content';
+export { type FeatureFlagAssignments, flagsHeaderName, flagsMetaName, parseFlags, readPlatformFlags, serializeFlags, } from './flags';
 export { type SlotExperiments, serializeSlotExperiments, slotExperimentsHeaderName } from './slot-experiments';
-export { defaultAntiFlickerTimeoutMs, defaultTrackerSrc, trackerConfigEvent, trackerReadyEvent } from './tracker-loader';
-export { controlVariant, parseVariants, readPlatformVariants, serializeVariants, type VariantAssignments, variantsHeaderName, variantsMetaName } from './variants';
+export { defaultAntiFlickerTimeoutMs, defaultTrackerSrc, trackerConfigEvent, trackerReadyEvent, } from './tracker-loader';
+export { controlVariant, parseVariants, readPlatformVariants, serializeVariants, type VariantAssignments, variantsHeaderName, variantsMetaName, } from './variants';
 /** Event properties accepted by the tracker. */
 export type AnalyticsProps = Readonly<Record<string, string | number | boolean>>;
 /** The global the served tracker (`/_mf/a.js`) exposes, or its pre-load stub queue. */

@@ -1,0 +1,55 @@
+{
+  "name": "@moreflow/tracking",
+  "version": "0.4.0",
+  "description": "Browser-safe acquisition tracking helpers for Moreflow public embeds.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moreflow-io/tracking.git"
+  },
+  "homepage": "https://github.com/moreflow-io/tracking#readme",
+  "bugs": {
+    "url": "https://github.com/moreflow-io/tracking/issues"
+  },
+  "keywords": [
+    "moreflow",
+    "tracking",
+    "attribution",
+    "browser"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": "./dist/browser.js",
+    "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "@moreflow/sdk-internal": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "unpkg": "./dist/browser.js",
+  "jsdelivr": "./dist/browser.js",
+  "moreflow": {
+    "bundledDevDependencies": [
+      "@moreflow/sdk-internal"
+    ]
+  },
+  "dependencies": {}
+}

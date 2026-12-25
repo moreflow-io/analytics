@@ -12,14 +12,22 @@ import { routeMetaName, setRoute } from './index';
 import { ProviderSourceContext } from './provider-source';
 import { type AnalyticsProviderProps, AnalyticsProvider as ReactAnalyticsProvider } from './react';
 import { parseSlotExperiments, type SlotExperiments, slotExperimentsHeaderName } from './slot-experiments';
-import { parseVariants, serializeVariants, type VariantAssignments, variantsHeaderName, variantsMetaName } from './variants';
+import {
+  parseVariants,
+  serializeVariants,
+  type VariantAssignments,
+  variantsHeaderName,
+  variantsMetaName,
+} from './variants';
 
 /**
  * Platform assignments from request headers, or null without the header (not on the
  * platform). Null keeps the provider's browser-side fallback; it also serializes cleanly
  * from a loader to the client.
  */
-export function variantsFromHeaders(headers: Headers | { get(name: string): string | null } | null | undefined): VariantAssignments | null {
+export function variantsFromHeaders(
+  headers: Headers | { get(name: string): string | null } | null | undefined
+): VariantAssignments | null {
   const value = headers?.get(variantsHeaderName);
   return value == null ? null : parseVariants(value);
 }
@@ -28,7 +36,9 @@ export function variantsFromHeaders(headers: Headers | { get(name: string): stri
  * The site platform's feature flag decisions (`x-mf-flags`), or null without the header (not on the platform). Pass them
  * to `AnalyticsProvider` as `flags`, so the decisions the platform made apply during server rendering too.
  */
-export function flagsFromHeaders(headers: Headers | { get(name: string): string | null } | null | undefined): FeatureFlagAssignments | null {
+export function flagsFromHeaders(
+  headers: Headers | { get(name: string): string | null } | null | undefined
+): FeatureFlagAssignments | null {
   const value = headers?.get(flagsHeaderName);
   return value == null ? null : parseFlags(value);
 }
@@ -38,14 +48,20 @@ export function flagsFromHeaders(headers: Headers | { get(name: string): string 
  * `npm/tanstack-start` (`data-src`), so the install counts as a TanStack Start install. Use it in the root component.
  */
 export function AnalyticsProvider(props: AnalyticsProviderProps) {
-  return createElement(ProviderSourceContext.Provider, { value: 'npm/tanstack-start' }, createElement(ReactAnalyticsProvider, props));
+  return createElement(
+    ProviderSourceContext.Provider,
+    { value: 'npm/tanstack-start' },
+    createElement(ReactAnalyticsProvider, props)
+  );
 }
 
 /**
  * The content of the assigned variants (`x-mf-content`), `{}` when the header is missing or
  * invalid: the site then renders its own copy. Pass it to `AnalyticsProvider` as `content`.
  */
-export function contentFromHeaders(headers: Headers | { get(name: string): string | null } | null | undefined): ContentAssignments {
+export function contentFromHeaders(
+  headers: Headers | { get(name: string): string | null } | null | undefined
+): ContentAssignments {
   return parseContent(headers?.get(contentHeaderName) ?? null);
 }
 
@@ -53,7 +69,9 @@ export function contentFromHeaders(headers: Headers | { get(name: string): strin
  * The experiment that owns each content slot (`x-mf-slot-experiments`), `{}` when the header is missing or invalid. Pass it to
  * `AnalyticsProvider` as `slotExperiments`, next to `content`, so the slots' experiments are measured where they render.
  */
-export function slotExperimentsFromHeaders(headers: Headers | { get(name: string): string | null } | null | undefined): SlotExperiments {
+export function slotExperimentsFromHeaders(
+  headers: Headers | { get(name: string): string | null } | null | undefined
+): SlotExperiments {
   return parseSlotExperiments(headers?.get(slotExperimentsHeaderName) ?? null);
 }
 
@@ -124,7 +142,9 @@ function routeTemplateOfMatches(matches: ReadonlyArray<{ routeId: string; fullPa
  *
  * `head: ({ matches }) => ({ meta: routeMeta(matches) })` in the root route
  */
-export function routeMeta(matches: ReadonlyArray<{ routeId: string; fullPath: string }>): { name: string; content: string }[] {
+export function routeMeta(
+  matches: ReadonlyArray<{ routeId: string; fullPath: string }>
+): { name: string; content: string }[] {
   const route = routeTemplateOfMatches(matches);
   return route === null ? [] : [{ name: routeMetaName, content: route }];
 }

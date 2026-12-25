@@ -1,6 +1,6 @@
 /**
  * Debug mode of the SDK (`init({ debug })`, docs/website-analytics.md §6.1). The one host rule of the SDK lives here: a local
- * host (`localhost`, `127.0.0.1`, `[::1]` or a `.local` name) is in debug mode without the option, and the tracker
+ * host (`localhost`, `127.0.0.1`, `[::1]`, a `.local` or a `.localhost` name) is in debug mode without the option, and the tracker
  * script then sends nothing (the tracker applies the same rule itself).
  */
 /** Whether a host name is a local one, as `location.hostname` spells it (`[::1]` with brackets). */

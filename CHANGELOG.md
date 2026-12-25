@@ -4,6 +4,17 @@ All notable changes to `@moreflow/analytics` are documented in this file.
 
 ## Unreleased
 
+## 0.2.0
+
+- **Breaking — requires the next minor release:** the minimum Node.js version is 22.12. Node.js 18 and 20 no longer receive security fixes. Browser support is unchanged (moreflow-d28s0o.2).
+- The package also loads through `require()`, so CommonJS projects can use it without a dynamic import (moreflow-d28s0o.2).
+- Fix: the repository, issue and README links on npm open this package's own repository instead of a missing page (moreflow-d28s0o.1).
+- `@moreflow/analytics/react` is marked as a client module, so it works in the Next.js App Router without a wrapper file (moreflow-d28s0o.5).
+
+## 0.1.4
+
+- Keep attribution helpers on the root export with explicit named exports, move the served tracker script into the package, and bundle private shared helpers (moreflow-jd3ixy.5, moreflow-y975ek.2).
+
 ## 0.1.3
 
 - `isFeatureEnabled(key, flags?, properties?)`, `getFeatureFlagPayload(key, properties?)`, `useFeatureFlag(key, flags?, properties?)` and `useFeatureFlagPayload(key, properties?)` forward `properties` (for example `{ country: 'NL' }`) to the tracker, which evaluates the flag's rules with them; before, the helpers dropped them. The tracker also fills `country` itself from `GET /_mf/c`, so country rules now work off the platform.

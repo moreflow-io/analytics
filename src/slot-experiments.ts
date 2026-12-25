@@ -51,7 +51,8 @@ export function parseSlotExperiments(value: string | null | undefined): SlotExpe
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return result;
   for (const [slot, experiment] of Object.entries(parsed)) {
-    if (isContentSlotId(slot) && typeof experiment === 'string' && isAssignmentToken(experiment)) result[slot] = experiment;
+    if (isContentSlotId(slot) && typeof experiment === 'string' && isAssignmentToken(experiment))
+      result[slot] = experiment;
   }
   return result;
 }

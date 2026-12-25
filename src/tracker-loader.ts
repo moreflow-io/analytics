@@ -19,7 +19,12 @@ const trackerPath = '/_mf/a.js';
  */
 export function defaultTrackerSrcFor(hostname: string): string {
   const host = hostname.toLowerCase();
-  const development = host === 'dev.moreflow.io' || host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.localhost');
+  const development =
+    host === 'dev.moreflow.io' ||
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '[::1]' ||
+    host.endsWith('.localhost');
   return development ? developmentTrackerSrc : defaultTrackerSrc;
 }
 /** Dispatched on `window` once the tracker script has loaded (or failed to). */
@@ -40,7 +45,15 @@ export type IntegrationSource = 'npm' | 'npm/react' | 'npm/tanstack-start';
 const antiFlickerStyleId = 'mf-anti-flicker';
 const scriptMarker = 'data-mf-analytics';
 
-export type QueuedMethod = 'track' | 'register' | 'unregister' | 'reset' | 'identify' | 'consent' | 'setRoute' | 'beforeSend';
+export type QueuedMethod =
+  | 'track'
+  | 'register'
+  | 'unregister'
+  | 'reset'
+  | 'identify'
+  | 'consent'
+  | 'setRoute'
+  | 'beforeSend';
 
 export function analyticsGlobal(): MoreflowAnalyticsGlobal | undefined {
   if (typeof window === 'undefined') return undefined;
@@ -72,7 +85,9 @@ function scriptPathOf(src: string): string | null {
 /** A tracker is on the page when a script carries the marker or loads the tracker path, whatever its query or hash. */
 function trackerScriptPresent(): boolean {
   return Array.from(document.querySelectorAll<HTMLScriptElement>(`script[${scriptMarker}], script[src]`)).some(
-    (script) => script.hasAttribute(scriptMarker) || scriptPathOf(script.getAttribute('src') ?? '')?.endsWith(trackerPath) === true
+    (script) =>
+      script.hasAttribute(scriptMarker) ||
+      scriptPathOf(script.getAttribute('src') ?? '')?.endsWith(trackerPath) === true
   );
 }
 
@@ -87,7 +102,8 @@ function startAntiFlicker(options: AntiFlickerOptions | boolean): () => void {
   style.id = antiFlickerStyleId;
   style.textContent = '[data-mf-experiment]{visibility:hidden!important}';
   document.head.appendChild(style);
-  const timeoutMs = typeof options === 'object' && options.timeoutMs !== undefined ? options.timeoutMs : defaultAntiFlickerTimeoutMs;
+  const timeoutMs =
+    typeof options === 'object' && options.timeoutMs !== undefined ? options.timeoutMs : defaultAntiFlickerTimeoutMs;
   const reveal = () => {
     clearTimeout(timer);
     window.removeEventListener(trackerConfigEvent, reveal);

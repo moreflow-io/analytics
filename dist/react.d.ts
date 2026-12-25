@@ -24,7 +24,7 @@ export type AnalyticsProviderProps = AnalyticsInitOptions & {
  * Loads the tracker once on mount and provides platform variants, content and flags to the hooks. The tracker reports
  * `npm/react`; the TanStack Start entry's provider reports `npm/tanstack-start` through {@link ProviderSourceContext}.
  */
-export declare function AnalyticsProvider({ siteKey, src, antiFlicker, beforeSend, debug, variants, content, slotExperiments, flags, children }: AnalyticsProviderProps): import("react").FunctionComponentElement<import("react").ProviderProps<Readonly<Record<string, string>> | undefined>>;
+export declare function AnalyticsProvider({ siteKey, src, antiFlicker, beforeSend, debug, variants, content, slotExperiments, flags, children, }: AnalyticsProviderProps): import("react").FunctionComponentElement<import("react").ProviderProps<Readonly<Record<string, string>> | undefined>>;
 /**
  * The text of a content slot: the assigned variant's copy, else `fallback` (the site's own copy).
  * Read synchronously from the provider, so server rendering and hydration render the same text.
@@ -36,7 +36,7 @@ export declare function useContentSlot(id: string, fallback: string): string;
  */
 export declare function ContentSlot({ id, children }: {
     id: string;
-    children: string;
+    children?: string;
 }): import("react").FunctionComponentElement<import("react").FragmentProps>;
 /**
  * The target of a link slot: the assigned variant's string, else `fallback` (the site's own target). Only a path on the

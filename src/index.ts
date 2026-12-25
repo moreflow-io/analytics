@@ -2,8 +2,37 @@ import { type FeatureFlagAssignments, readPlatformFlags } from './flags';
 import { call, loadTracker } from './tracker-loader';
 import { controlVariant, readPlatformVariants, type VariantAssignments } from './variants';
 
-
-
+export {
+  ATTRIBUTION_AD_COOKIE_PLATFORMS,
+  ATTRIBUTION_AD_PLATFORMS,
+  ATTRIBUTION_ANALYTICS_TRACKER_KEYS,
+  ATTRIBUTION_CAMPAIGN_ID_KEY,
+  ATTRIBUTION_CAMPAIGN_TOKEN_KEYS,
+  ATTRIBUTION_CLICK_ID_KEYS,
+  ATTRIBUTION_CLICK_ID_PLATFORMS,
+  ATTRIBUTION_CLIENT_FIELDS,
+  ATTRIBUTION_CONVERSION_PLATFORMS,
+  ATTRIBUTION_EMAIL_CAMPAIGN_KEY,
+  ATTRIBUTION_GOOGLE_AD_PARAM_KEYS,
+  ATTRIBUTION_GOOGLE_SOURCE_KEY,
+  ATTRIBUTION_MARKETING_LINK_KEY,
+  ATTRIBUTION_PAGE_URL_PLATFORMS,
+  ATTRIBUTION_PAGE_URL_QUERY_ALLOWLIST,
+  ATTRIBUTION_SDK_URL_KEYS,
+  ATTRIBUTION_UTM_KEYS,
+  ATTRIBUTION_VOCABULARY,
+  type AttributionAdCookieKey,
+  type AttributionAdPlatform,
+  type AttributionChannel,
+  type AttributionClickIdKey,
+  type AttributionClientField,
+  type AttributionSnapshot,
+  type AttributionTouchpoint,
+  type AttributionUtmKey,
+  attributionClickIdKeys,
+  attributionPlatformKeys,
+  sanitizeAttributionPageUrl,
+} from '@moreflow/sdk-internal/attribution';
 export {
   type ContentAssignments,
   contentHeaderName,
@@ -16,7 +45,7 @@ export {
   MAX_CONTENT_SLOTS,
   MAX_CONTENT_TEXT_LENGTH,
   parseContent,
-  serializeContent
+  serializeContent,
 } from './content';
 export {
   type FeatureFlagAssignments,
@@ -24,10 +53,15 @@ export {
   flagsMetaName,
   parseFlags,
   readPlatformFlags,
-  serializeFlags
+  serializeFlags,
 } from './flags';
 export { type SlotExperiments, serializeSlotExperiments, slotExperimentsHeaderName } from './slot-experiments';
-export { defaultAntiFlickerTimeoutMs, defaultTrackerSrc, trackerConfigEvent, trackerReadyEvent } from './tracker-loader';
+export {
+  defaultAntiFlickerTimeoutMs,
+  defaultTrackerSrc,
+  trackerConfigEvent,
+  trackerReadyEvent,
+} from './tracker-loader';
 export {
   controlVariant,
   parseVariants,
@@ -35,7 +69,7 @@ export {
   serializeVariants,
   type VariantAssignments,
   variantsHeaderName,
-  variantsMetaName
+  variantsMetaName,
 } from './variants';
 
 /** Event properties accepted by the tracker. */
@@ -313,7 +347,11 @@ export function getVariant(key: string, variants?: VariantAssignments | null): s
  * on the server, and for unknown keys. Flags never write to storage and are not exposure events. `properties` set the
  * values the tracker evaluates the rules with (see {@link FeatureFlagProperties}); the platform's decisions ignore them.
  */
-export function isFeatureEnabled(key: string, flags?: FeatureFlagAssignments | null, properties?: FeatureFlagProperties): boolean {
+export function isFeatureEnabled(
+  key: string,
+  flags?: FeatureFlagAssignments | null,
+  properties?: FeatureFlagProperties
+): boolean {
   const platform = flags ?? readPlatformFlags();
   if (platform && Object.prototype.hasOwnProperty.call(platform, key)) return platform[key] === true;
   if (typeof window === 'undefined') return false;

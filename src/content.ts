@@ -97,7 +97,8 @@ export function parseContent(value: string | null | undefined): ContentAssignmen
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return result;
   for (const [slot, text] of Object.entries(parsed)) {
     if (Object.keys(result).length >= MAX_CONTENT_SLOTS) break;
-    if (slotPattern.test(slot) && typeof text === 'string' && text.length <= MAX_CONTENT_TEXT_LENGTH) result[slot] = text;
+    if (slotPattern.test(slot) && typeof text === 'string' && text.length <= MAX_CONTENT_TEXT_LENGTH)
+      result[slot] = text;
   }
   return result;
 }

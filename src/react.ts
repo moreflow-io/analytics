@@ -1,3 +1,5 @@
+'use client';
+
 import {
   type AnchorHTMLAttributes,
   createContext,
@@ -8,7 +10,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useSyncExternalStore
+  useSyncExternalStore,
 } from 'react';
 import {
   type AnalyticsInitOptions,
@@ -33,7 +35,7 @@ import {
   trackerConfigEvent,
   trackerReadyEvent,
   unregister,
-  type VariantAssignments
+  type VariantAssignments,
 } from './index';
 import { ProviderSourceContext } from './provider-source';
 import type { SlotExperiments } from './slot-experiments';
@@ -68,7 +70,18 @@ const SlotExperimentsContext = createContext<SlotExperiments | undefined>(undefi
  * Loads the tracker once on mount and provides platform variants, content and flags to the hooks. The tracker reports
  * `npm/react`; the TanStack Start entry's provider reports `npm/tanstack-start` through {@link ProviderSourceContext}.
  */
-export function AnalyticsProvider({ siteKey, src, antiFlicker, beforeSend, debug, variants, content, slotExperiments, flags, children }: AnalyticsProviderProps) {
+export function AnalyticsProvider({
+  siteKey,
+  src,
+  antiFlicker,
+  beforeSend,
+  debug,
+  variants,
+  content,
+  slotExperiments,
+  flags,
+  children,
+}: AnalyticsProviderProps) {
   const integrationSource = useContext(ProviderSourceContext);
   useEffect(() => {
     // Before the site key check: on the site platform the injected tracker drains this queued hook.
@@ -78,7 +91,7 @@ export function AnalyticsProvider({ siteKey, src, antiFlicker, beforeSend, debug
         siteKey,
         ...(src === undefined ? {} : { src }),
         ...(antiFlicker === undefined ? {} : { antiFlicker }),
-        ...(debug === undefined ? {} : { debug })
+        ...(debug === undefined ? {} : { debug }),
       },
       integrationSource
     );
@@ -89,7 +102,11 @@ export function AnalyticsProvider({ siteKey, src, antiFlicker, beforeSend, debug
     createElement(
       SlotExperimentsContext.Provider,
       { value: slotExperiments },
-      createElement(VariantsContext.Provider, { value: variants }, createElement(FlagsContext.Provider, { value: flags }, children))
+      createElement(
+        VariantsContext.Provider,
+        { value: variants },
+        createElement(FlagsContext.Provider, { value: flags }, children)
+      )
     )
   );
 }
@@ -107,7 +124,7 @@ export function useContentSlot(id: string, fallback: string): string {
  * Renders a content slot as plain text (no wrapper element, so layout stays as it is):
  * `<ContentSlot id="hero.headline">Default copy</ContentSlot>`.
  */
-export function ContentSlot({ id, children }: { id: string; children: string }) {
+export function ContentSlot({ id, children = '' }: { id: string; children?: string }) {
   return createElement(Fragment, null, useContentSlot(id, children));
 }
 
@@ -145,7 +162,11 @@ export function ContentLink({ id, href, rel, children, ...anchor }: ContentLinkP
   const assigned = getContentLink(id, useContext(ContentContext));
   const absolute = assigned !== null && !assigned.startsWith('/');
   const relation = absolute ? [...new Set([...(rel ?? '').split(/\s+/u).filter(Boolean), 'noopener'])].join(' ') : rel;
-  return createElement('a', { ...anchor, href: assigned ?? href, ...(relation ? { rel: relation } : {}), 'data-mf-slot': id }, children);
+  return createElement(
+    'a',
+    { ...anchor, href: assigned ?? href, ...(relation ? { rel: relation } : {}), 'data-mf-slot': id },
+    children
+  );
 }
 
 export type ContentImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'> & {
@@ -197,7 +218,10 @@ function useExposure(key: string | undefined, explicit: VariantAssignments | und
  */
 function useSlotExposure(slot: string | undefined): void {
   const owners = useContext(SlotExperimentsContext);
-  const experiment = slot !== undefined && owners !== undefined && Object.prototype.hasOwnProperty.call(owners, slot) ? owners[slot] : undefined;
+  const experiment =
+    slot !== undefined && owners !== undefined && Object.prototype.hasOwnProperty.call(owners, slot)
+      ? owners[slot]
+      : undefined;
   useExposure(experiment, useContext(VariantsContext));
 }
 
@@ -244,7 +268,11 @@ export function useAnalytics() {
  * `false` on the server and until the decision is known. Re-renders when the tracker's config arrives. `properties` are the
  * rule values the tracker evaluates the flag with (see {@link FeatureFlagProperties}).
  */
-export function useFeatureFlag(key: string, flags?: FeatureFlagAssignments, properties?: FeatureFlagProperties): boolean {
+export function useFeatureFlag(
+  key: string,
+  flags?: FeatureFlagAssignments,
+  properties?: FeatureFlagProperties
+): boolean {
   const provided = useContext(FlagsContext);
   const explicit = flags ?? provided;
   return useSyncExternalStore(

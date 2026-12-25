@@ -42,6 +42,18 @@ nothing without `window`, and `getVariant` returns `'control'`.
 Calls before the script has loaded go to `window.moreflowAnalytics.q` as
 `[method, ...args]`; the tracker processes the queue when it loads.
 
+## Attribution
+
+Import the campaign keys and URL sanitizer from `@moreflow/analytics`.
+This entry point works without a browser and does not load the tracker.
+
+```ts
+import { sanitizeAttributionPageUrl } from '@moreflow/analytics';
+
+sanitizeAttributionPageUrl('https://example.com/?utm_source=search&email=private');
+// 'https://example.com/?utm_source=search'
+```
+
 ## Script tag alternative
 
 Without a bundler, add the tracker directly:
@@ -411,7 +423,12 @@ and `debug` (`true` sets `data-debug="true"` on the injected script; see [Debugg
 ```ts
 import { type AnalyticsInitOptions, init } from '@moreflow/analytics';
 
-const options: AnalyticsInitOptions = { siteKey: 'mfs_…', src: '/_mf/a.js', antiFlicker: { timeoutMs: 300 }, debug: true };
+const options: AnalyticsInitOptions = {
+  siteKey: 'mfs_…',
+  src: '/_mf/a.js',
+  antiFlicker: { timeoutMs: 300 },
+  debug: true,
+};
 init(options);
 ```
 
@@ -1225,6 +1242,108 @@ console.log(MAX_CONTENT_TEXT_LENGTH); // 2000
 
 - **Without consent / without the tracker:** a constant only.
 
+### Attribution
+
+These root exports work without consent, without the tracker and on the server.
+They operate on the values you supply and never read cookies, store data or send events.
+
+#### `AttributionChannel`, `AttributionTouchpoint`, `sanitizeAttributionPageUrl`, `AttributionSnapshot`
+
+Build a website snapshot from a timestamped visit. The URL sanitizer keeps approved query parameters and drops the fragment.
+
+```ts
+import { type AttributionChannel, type AttributionTouchpoint, sanitizeAttributionPageUrl, type AttributionSnapshot } from '@moreflow/analytics';
+
+const channel: AttributionChannel = 'website';
+const firstTouch: AttributionTouchpoint = { timestamp: new Date().toISOString() };
+const pageUrl = sanitizeAttributionPageUrl('https://example.com/?utm_source=search&email=private');
+const snapshot: AttributionSnapshot = { channel, firstTouch, pageUrl };
+console.log(snapshot.pageUrl);
+```
+
+#### `AttributionUtmKey`, `ATTRIBUTION_UTM_KEYS`, `ATTRIBUTION_VOCABULARY`
+
+Check a standard UTM key against the full set of recognized attribution parameters.
+
+```ts
+import { type AttributionUtmKey, ATTRIBUTION_UTM_KEYS, ATTRIBUTION_VOCABULARY } from '@moreflow/analytics';
+
+const utm: AttributionUtmKey = ATTRIBUTION_UTM_KEYS[0];
+console.log(ATTRIBUTION_VOCABULARY.has(utm));
+```
+
+#### `ATTRIBUTION_CAMPAIGN_TOKEN_KEYS`, `ATTRIBUTION_CAMPAIGN_ID_KEY`, `ATTRIBUTION_MARKETING_LINK_KEY`, `ATTRIBUTION_EMAIL_CAMPAIGN_KEY`
+
+Read the provider campaign, tracked link and email campaign tokens from a landing URL.
+
+```ts
+import { ATTRIBUTION_CAMPAIGN_TOKEN_KEYS, ATTRIBUTION_CAMPAIGN_ID_KEY, ATTRIBUTION_MARKETING_LINK_KEY, ATTRIBUTION_EMAIL_CAMPAIGN_KEY } from '@moreflow/analytics';
+
+const params = new URLSearchParams('utm_campaignid=123&mf_link=abc');
+console.log(ATTRIBUTION_CAMPAIGN_TOKEN_KEYS.map((key) => params.get(key)));
+console.log(params.get(ATTRIBUTION_CAMPAIGN_ID_KEY));
+console.log(params.get(ATTRIBUTION_MARKETING_LINK_KEY));
+console.log(params.get(ATTRIBUTION_EMAIL_CAMPAIGN_KEY));
+```
+
+#### `ATTRIBUTION_GOOGLE_AD_PARAM_KEYS`, `ATTRIBUTION_GOOGLE_SOURCE_KEY`
+
+Inspect Google Ads auto-tagging keys, including the source parameter.
+
+```ts
+import { ATTRIBUTION_GOOGLE_AD_PARAM_KEYS, ATTRIBUTION_GOOGLE_SOURCE_KEY } from '@moreflow/analytics';
+
+console.log(ATTRIBUTION_GOOGLE_AD_PARAM_KEYS.includes(ATTRIBUTION_GOOGLE_SOURCE_KEY));
+```
+
+#### `AttributionClickIdKey`, `AttributionAdCookieKey`, `ATTRIBUTION_CLICK_ID_KEYS`, `ATTRIBUTION_CLICK_ID_PLATFORMS`, `ATTRIBUTION_AD_COOKIE_PLATFORMS`
+
+Look up the platforms that issue a click ID or an ad cookie. These maps contain names only.
+
+```ts
+import { type AttributionClickIdKey, type AttributionAdCookieKey, ATTRIBUTION_CLICK_ID_KEYS, ATTRIBUTION_CLICK_ID_PLATFORMS, ATTRIBUTION_AD_COOKIE_PLATFORMS } from '@moreflow/analytics';
+
+const click: AttributionClickIdKey = 'gclid';
+const cookie: AttributionAdCookieKey = 'fbp';
+console.log(ATTRIBUTION_CLICK_ID_KEYS.includes(click), ATTRIBUTION_CLICK_ID_PLATFORMS[click]);
+console.log(ATTRIBUTION_AD_COOKIE_PLATFORMS[cookie]);
+```
+
+#### `AttributionAdPlatform`, `ATTRIBUTION_AD_PLATFORMS`, `attributionPlatformKeys`, `attributionClickIdKeys`, `ATTRIBUTION_CONVERSION_PLATFORMS`, `ATTRIBUTION_PAGE_URL_PLATFORMS`
+
+List all keys for a platform or just the click IDs for conversion uploads and stored page URLs.
+
+```ts
+import { type AttributionAdPlatform, ATTRIBUTION_AD_PLATFORMS, attributionPlatformKeys, attributionClickIdKeys, ATTRIBUTION_CONVERSION_PLATFORMS, ATTRIBUTION_PAGE_URL_PLATFORMS } from '@moreflow/analytics';
+
+const platform: AttributionAdPlatform = ATTRIBUTION_AD_PLATFORMS[0];
+console.log(attributionPlatformKeys(platform));
+console.log(attributionClickIdKeys(ATTRIBUTION_CONVERSION_PLATFORMS));
+console.log(attributionClickIdKeys(ATTRIBUTION_PAGE_URL_PLATFORMS));
+```
+
+#### `ATTRIBUTION_SDK_URL_KEYS`, `ATTRIBUTION_ANALYTICS_TRACKER_KEYS`, `ATTRIBUTION_PAGE_URL_QUERY_ALLOWLIST`
+
+Compare SDK URL parameters, tracker event keys and the allowlist for stored URLs.
+
+```ts
+import { ATTRIBUTION_SDK_URL_KEYS, ATTRIBUTION_ANALYTICS_TRACKER_KEYS, ATTRIBUTION_PAGE_URL_QUERY_ALLOWLIST } from '@moreflow/analytics';
+
+console.log(ATTRIBUTION_SDK_URL_KEYS, ATTRIBUTION_ANALYTICS_TRACKER_KEYS);
+console.log(ATTRIBUTION_PAGE_URL_QUERY_ALLOWLIST.has('utm_source'));
+```
+
+#### `AttributionClientField`, `ATTRIBUTION_CLIENT_FIELDS`
+
+Use the camelCase field names for CRM client records.
+
+```ts
+import { type AttributionClientField, ATTRIBUTION_CLIENT_FIELDS } from '@moreflow/analytics';
+
+const field: AttributionClientField = ATTRIBUTION_CLIENT_FIELDS[0];
+console.log(field);
+```
+
 ### React entry
 
 <a id="react-entry"></a>
@@ -1371,7 +1490,9 @@ Renders an image slot as an `img`: the assigned image, else the site's own
 ```tsx
 import { ContentImage } from '@moreflow/analytics/react';
 
-const image = <ContentImage id="featured.image" altId="featured.image_alt" src="/studio.jpg" alt="Our studio" loading="lazy" />;
+const image = (
+  <ContentImage id="featured.image" altId="featured.image_alt" src="/studio.jpg" alt="Our studio" loading="lazy" />
+);
 ```
 
 - **Without consent / without the tracker:** renders `src` and `alt`.
@@ -1415,7 +1536,9 @@ Renders its children only when the visitor is in the named variant.
 import { Variant } from '@moreflow/analytics/react';
 
 const offer = (
-  <Variant experiment="hero-offer" name="b">Free first call</Variant>
+  <Variant experiment="hero-offer" name="b">
+    Free first call
+  </Variant>
 );
 ```
 
@@ -1444,7 +1567,11 @@ import { useAnalytics } from '@moreflow/analytics/react';
 
 function SignupButton() {
   const { track } = useAnalytics();
-  return <button onClick={() => track('signup_clicked', { plan: 'pro' })}>Sign up</button>;
+  return (
+    <button type="button" onClick={() => track('signup_clicked', { plan: 'pro' })}>
+      Sign up
+    </button>
+  );
 }
 ```
 
